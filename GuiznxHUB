@@ -1,0 +1,109 @@
+--== Guiznx HUB | Teleporte Instantâneo (Fundo Preto no Hub) ==--
+
+local GuiImage = "https://i.imgur.com/NHKP8Zs.png" -- sua imagem
+
+-----------------[ CRIAÇÃO DA GUI ]-----------------
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GuiznxHUB"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local Main = Instance.new("Frame") -- Mudança para Frame para fundo preto
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 280, 0, 130)
+Main.Position = UDim2.new(0.35, 0, 0.4, 0)
+Main.BackgroundColor3 = Color3.fromRGB(0, 0, 0) -- Fundo preto
+Main.BackgroundTransparency = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = ScreenGui
+
+local HubImage = Instance.new("ImageLabel")
+HubImage.Name = "HubImage"
+HubImage.Size = UDim2.new(1, 0, 1, 0)
+HubImage.Position = UDim2.new(0,0,0,0)
+HubImage.BackgroundTransparency = 1
+HubImage.Image = GuiImage
+HubImage.Parent = Main
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 20)
+UICorner.Parent = Main
+
+-----------------[ RGB BORDER ]-----------------
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 3
+UIStroke.Parent = Main
+UIStroke.Transparency = 0.3
+
+-- Loop RGB contínuo
+task.spawn(function()
+    local i = 0
+    while true do
+        UIStroke.Color = Color3.fromHSV(i, 1, 1)
+        i = i + 0.005
+        if i > 1 then i = 0 end
+        task.wait(0.01)
+    end
+end)
+
+-----------------[ FUNÇÕES DE TELEPORTE ]-----------------
+local PosSalva
+
+local function SalvarPos()
+    local plr = game.Players.LocalPlayer
+    local char = plr.Character or plr.CharacterAdded:Wait()
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        PosSalva = char.HumanoidRootPart.Position
+        print("Posição salva!")
+    else
+        warn("Não foi possível salvar a posição.")
+    end
+end
+
+local function Teleportar()
+    if PosSalva then
+        local plr = game.Players.LocalPlayer
+        local char = plr.Character or plr.CharacterAdded:Wait()
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            char.HumanoidRootPart.CFrame = CFrame.new(PosSalva)
+            print("Teleportado!")
+        else
+            warn("HumanoidRootPart não encontrado!")
+        end
+    else
+        warn("Nenhuma posição salva.")
+    end
+end
+
+-----------------[ BOTÕES ESTILIZADOS ]-----------------
+local function CriaBotao(txt, pos, callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0, 110, 0, 35)
+    b.Position = pos
+    b.Parent = Main
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Text = txt
+
+    local bc = Instance.new("UICorner")
+    bc.CornerRadius = UDim.new(0, 8)
+    bc.Parent = b
+
+    -- Hover
+    b.MouseEnter:Connect(function()
+        b.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    end)
+    b.MouseLeave:Connect(function()
+        b.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    end)
+
+    b.MouseButton1Click:Connect(callback)
+end
+
+CriaBotao("Salvar Posição", UDim2.new(0.065, 0, 0.58, 0), SalvarPos)
+CriaBotao("TP Base", UDim2.new(0.55, 0, 0.58, 0), Teleportar)
+
+print("Guiznx HUB (Fundo Preto no Hub) — Carregado com sucesso!")
